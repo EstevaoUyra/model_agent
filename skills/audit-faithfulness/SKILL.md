@@ -191,18 +191,31 @@ Statuses (these feed the control-flow teeth in WORKFLOW.md — they are not advi
 - `ILLUSTRATIVE-NOT-REPRODUCED` — a result-bearing stub; the figure shows a
   constructed answer.
 - `SUSPECTED-PAPER-ISSUE` — the faithful build contradicts the paper's stated claim.
-  **This is a *last resort*, not a first conclusion — work the escalation ladder before
-  assigning it:** (1) try to resolve the contradiction *within the paper itself* (a panel-
-  vs-prose conflict is often a condition mapping or readout you can pin down from the
-  methods, i.e. a fixable `DIVERGENT`, not a paper flaw); (2) if the paper can't resolve
-  it, **consult the related/lineage papers in the corpus** (`models/` — ancestors,
-  descendants, siblings that share the mechanism, the author's follow-ups) for a
-  substantially-guided answer. A `SUSPECTED-PAPER-ISSUE` is only *earned* after **both**
-  fail; then it routes to the human as a first-class faithfulness finding (VISION: "a map
-  of where the paper is underspecified or wrong" is a deliverable). If the paper or the
-  lineage *does* resolve it, report that conclusion — `DIVERGENT` (a fixable mis-spec) or
-  `FAITHFUL` — not a paper issue. "I couldn't tell from this one paper" is not yet a paper
-  issue.
+  **This is a last resort, not a first conclusion.** Walk the resolution ladder in
+  order before assigning it; record which rungs you checked.
+
+  - **R1 — Released author code** (`paper/code/`): does it resolve the conflict?
+    If code and paper agree on a claim, the implementation is the bug. Cite
+    `file:line`. **Guardrail: code-agreement may NEVER retire a paper claim** — if
+    the paper's printed figure shows X and the code produces X, but your build
+    gives Y, that is `DIVERGENT`, not a paper issue. Code is evidence the
+    implementation is wrong, never that the paper is wrong.
+  - **R2 — Paper-internal evidence**: re-read. A panel-vs-prose conflict is often
+    a condition mapping or readout you can pin from the methods — that is a fixable
+    `DIVERGENT`, not a paper flaw. **Figure beats prose when they conflict.**
+  - **R3 — Standard convention**: does the conflict dissolve under the field's
+    normalization or readout convention?
+  - **R5 — Corpus papers** (`paper_candidates/`, ~200, on disk): sibling /
+    lineage papers (`models/` ancestors, descendants, follow-ups) often resolve
+    what the target paper underdetermines.
+  - **R6 — Referenced papers** (bibliography, ONE HOP, by DOI/PMC): the paper the
+    authors cited for the method often has the precise formula.
+
+  A `SUSPECTED-PAPER-ISSUE` is only earned after R1–R6 all fail. Then it routes
+  to the human as a first-class faithfulness finding (VISION: "a map of where the
+  paper is underspecified or wrong"). If any rung resolves it, report `DIVERGENT`
+  (fixable mis-spec) or `FAITHFUL` — not a paper issue. "I couldn't tell from this
+  one paper" is not yet a paper issue; it means R5/R6 were not tried.
 - `UNVERIFIED` — could not establish against the paper (say why; do not default to
   faithful).
 
