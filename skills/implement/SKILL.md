@@ -76,6 +76,37 @@ Honor the iteration cap. A must-pass test you cannot satisfy with the cited mech
 `STUCK` outcome is a legitimate, honest result — it routes to the human/organizer, who may
 find the *contract* is wrong (the auditor's `CONTRACT-BUG`), not your code.
 
+**Before logging STUCK and routing to human, walk the resolution ladder in order.
+Record which rungs you checked. An entry with no attempt record will be sent back.**
+
+- **R1 — Released author code** (`paper/code/`): open it and check directly. If it
+  settles the value or behaviour, apply it and cite `file:line`. A code-settled
+  question must never reach the human.
+- **R2 — Paper-internal evidence**: text, caption, or figure. When prose and a
+  plotted panel conflict, **the figure wins**. A condition-mapping or readout you
+  can pin from the methods is a fixable contract bug, not an irreducible unknown.
+- **R3 — Standard convention**: scale-invariance (e.g. s=0.1), `.nodigitize` for
+  schematics, "assert only what is reproducible." If the question reduces to a
+  known cross-model convention, apply it.
+- **R4 — Mechanical**: stale doc line, ledger status flip, stale audit → re-run at
+  HEAD. No judgment required; just fix it.
+- **R5 — Corpus papers** (`paper_candidates/`, ~200 papers, pre-processed on disk):
+  same-field models often state explicitly what the target paper assumes silently.
+- **R6 — Referenced papers** (the target paper's bibliography, ONE HOP only, by
+  DOI/PMC): authors cite the paper where they got a method; that paper often has
+  the formula or parameter value.
+
+→ **HUMAN** only if R1–R6 all fail. Your `spec_questions.md` entry **must** name a
+typed reason:
+- **H1** — value absent from paper, code, corpus, and all references (irreducible)
+- **H2** — cross-model shared convention that must not be resolved unilaterally
+  (e.g. divisive-norm saturation genealogy across sibling models)
+- **H3** — genuine paper underdetermination after exhausting R1–R6
+- **H4** — scope/values call (what to reproduce, whether to accept a stub)
+
+Example record: `R1: paper/code/model.m silent on this; R2: prose "~4:1" but Fig 7
+fitted panel shows 11:1 — figure wins, applied 11:1; human_reason: n/a (resolved R2)`.
+
 ## Commit when done
 
 When your iteration settles — must-pass tests green, or a `STUCK` escalation logged —

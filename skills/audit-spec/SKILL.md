@@ -59,19 +59,36 @@ authored.
 7. **Scope correctness.** Is each fault scoped right — model vs figure? A
    model-level fault (shared forward model / core equation / `model.*`
    calibration) patched per-figure is itself a finding.
-8. **Resolution tag — code-resolvable vs genuinely-human.** Tag each finding
-   explicitly:
-   - **code-resolvable** — its resolution TRACES TO ALREADY-ACQUIRED ground
-     truth on disk (`paper/`, `paper/code/`, SI, lineage ancestors). Then the
-     resolver should APPLY it (paper-fix ladder rung 1/2); do NOT punt a
+8. **Resolution ladder — walk R1→R6 before tagging genuinely-human.** Record which
+   rungs you checked for each finding. An item may only reach HUMAN if all of
+   R1–R6 fail, and must name a typed H-reason. "Routed to human" is frequently a
+   MAX_PAPERFIX cap artifact — R&H's 4 contract divergences, denison's allocation
+   law, and the DR-4C sign all dissolved under one adversarial pass at the author
+   code.
+
+   - **R1 — Released author code** (`paper/code/`): if it settles the value or
+     behaviour, the resolver should apply it and cite `file:line`. Do NOT punt a
      code-settled question to the human.
-   - **genuinely-human** — a *free* or *paper-contradictory* choice the
-     acquired sources genuinely do not settle (ladder rung 3).
-   "Routed to human" is frequently a MAX_PAPERFIX cap artifact, not a real
-   human decision: R&H's 4 contract divergences, denison's allocation law, and
-   the DR-4C sign were all resolvable from the on-disk author code and
-   dissolved under one adversarial audit. Before tagging anything
-   genuinely-human, confirm the on-disk ground truth does not answer it.
+   - **R2 — Paper-internal evidence**: text, caption, or figure. **When a plotted
+     panel and prose conflict, the panel wins.** "About 4:1" prose vs a fitted
+     ~11:1 figure: the figure is the resolution.
+   - **R3 — Standard convention**: scale-invariance, `.nodigitize` for schematics,
+     montage grid shape from the figure, "assert only what is reproducible."
+   - **R4 — Mechanical**: stale doc line, duplicate ID, ledger status flip, stale
+     audit → re-run at HEAD.
+   - **R5 — Corpus papers** (`paper_candidates/`, ~200, pre-processed on disk):
+     same-field models often state explicitly what the target paper assumes silently.
+   - **R6 — Referenced papers** (target paper's bibliography, ONE HOP, by DOI/PMC):
+     the cited paper often has the precise formula or parameter.
+
+   → **HUMAN** only if R1–R6 all fail. Required typed reason: **H1** (irreducible
+   absence), **H2** (cross-model shared convention), **H3** (genuine
+   underdetermination), **H4** (scope/values call).
+
+   **Critical guardrail:** R1 code resolves things the paper is *silent* on.
+   Code-agreement may NEVER override what the paper's figure or text positively
+   shows. Conflict between code output and a paper claim means the config or
+   operating point is suspect — not the claim.
 
 ## Output
 
