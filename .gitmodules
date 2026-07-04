@@ -112,3 +112,15 @@
 [submodule "models/vicente_kinouchi_caticha_1998"]
 	path = models/vicente_kinouchi_caticha_1998
 	url = git@github.com:EstevaoUyra/vicente_kinouchi_caticha_1998.git
+[submodule "models/hopfield_1982"]
+	path = models/hopfield_1982
+	url = git@github.com:EstevaoUyra/hopfield_1982.git
+[submodule "models/hopfield_1984"]
+	path = models/hopfield_1984
+	url = git@github.com:EstevaoUyra/hopfield_1984.git
+[submodule "models/wong_wang_2006"]
+	path = models/wong_wang_2006
+	url = git@github.com:EstevaoUyra/wong_wang_2006.git
+[submodule "models/brown_heathcote_2008"]
+	path = models/brown_heathcote_2008
+	url = git@github.com:EstevaoUyra/brown_heathcote_2008.git
