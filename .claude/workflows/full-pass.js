@@ -24,6 +24,40 @@ const A = typeof args === 'string' ? JSON.parse(args) : (args || {})
 // the right place — the fitzhugh_1961 run, 2026-06-15.
 const MODEL = A.model ? `models/${String(A.model).replace(/^models\//, '').replace(/\/+$/, '')}` : A.model
 const FIGURES = A.figures || []
+// SCOPE BINDING. `figures` used to reach ONLY the digitize/describe/coverage steps — the
+// spec-extractor was never told it, so Phase A extracted reproduction targets for EVERY figure
+// in the paper, and every downstream phase then faithfully built, tested, rendered and audited
+// whatever the contract defined. Net effect: `figures` recorded INTENT without BINDING behavior.
+// Observed across 6 passes, 2026-07-27/28 — cleeremans (asked 8,9 → built 8,9,10,12,13) and
+// large_jones (asked 6,7,8 → built 6..11): in BOTH, every flagged divergence came from figures
+// nobody requested, while the in-scope defect (3 missing figure_<N>.md) survived a full
+// re-extract untouched. ~$100 of a $218 wave spent outside scope.
+// The distinction that makes this safe: EVIDENCE is unrestricted (cite any figure/passage for
+// equations, parameters, calibration); REPRODUCTION TARGETS are scoped (protocols, figure
+// descriptions, renders, tests). Extracting evidence from Fig 2 is right; building Fig 2 is not.
+const SCOPE = FIGURES.length
+  ? ` REPRODUCTION SCOPE — the requested figures are ${FIGURES.join(', ')}. The contract's ` +
+    `REPRODUCTION TARGETS must cover EXACTLY these and no others: one \`simulation_protocols\` ` +
+    `entry per requested figure, and \`figures/figure_<N>.md\` + \`_visual_checklist.md\` only for ` +
+    `them. You MAY cite ANY figure or passage in the paper as EVIDENCE (equations, parameter ` +
+    `values, calibration, citations) — evidence is deliberately unrestricted. What you must NOT do ` +
+    `is create protocols, expected_outputs, renderable targets, or figure descriptions for figures ` +
+    `OUTSIDE that list. Over-extraction is a defect, not thoroughness: every later phase builds and ` +
+    `audits whatever the contract defines, so one out-of-scope protocol silently becomes ` +
+    `out-of-scope implementation, tests, renders and audit findings that no one asked for. If a ` +
+    `figure outside the list looks essential to the model, do NOT quietly add it — record it in ` +
+    `\`logs/spec_questions.md\` and let the organizer widen the scope explicitly.`
+  : ''
+// Build-side half of the same binding. Needed independently of SCOPE because a contract extracted
+// BEFORE this fix (or by from='build'/'fix', which skip Phase A entirely) still defines
+// out-of-scope figures — the implementer must not build them just because they are there.
+const SCOPE_BUILD = FIGURES.length
+  ? ` REPRODUCTION SCOPE — build, test and render ONLY figures ${FIGURES.join(', ')}. If the ` +
+    `contract defines protocols for figures outside that list (contracts extracted before scope ` +
+    `binding often do), LEAVE them unbuilt and unrendered — do not treat their presence as a ` +
+    `request. Shared machinery the in-scope figures genuinely need (the forward model, ` +
+    `measurements) is of course still fair game.`
+  : ''
 // 'extract' = fresh full pass | 'build' = full Phase-B implement on an already-FAITHFUL contract
 // (Phase A done/approved, Phase B unbuilt or partial) | 'fix' = built+audited: repair recent change
 const FROM = A.from || 'extract'
@@ -462,7 +496,7 @@ try {
     // ① spec-extractor — runs concurrently with the figure pipeline; joined before the gate
     phase('Extract')
     const specDone = agent(
-      `${SK('extract-spec')} Extract the article-aware contract for ${MODEL} (equations, parameters with evidenced/lineage-grounded assumptions, calibration ledger, citations, spec-questions).`,
+      `${SK('extract-spec')} Extract the article-aware contract for ${MODEL} (equations, parameters with evidenced/lineage-grounded assumptions, calibration ledger, citations, spec-questions).${SCOPE}`,
       { label: 'spec-extract', phase: 'Extract', model: OPUS })
 
     // ② digitize → ③ audit → ④ describe — ONE agent per role over ALL figures (a single SWEEP,
@@ -543,7 +577,7 @@ try {
     // BARRIER ── PHASE B implement (paper-blind, opus[1m])
     phase('Implement')
     await agent(
-      `${SK('implement')} Build ${MODEL} from the contract — model + protocols + measurements — iterating locally against the test suite until green or stuck; render the figures.`,
+      `${SK('implement')} Build ${MODEL} from the contract — model + protocols + measurements — iterating locally against the test suite until green or stuck; render the figures.${SCOPE_BUILD}`,
       { label: 'implement', phase: 'Implement', model: IMPL })
   } else if (FROM === 'build') {
     // from='build' — the contract is already extracted, audited FAITHFUL, and approved (Phase A
@@ -556,7 +590,7 @@ try {
     log(`from='build': skipping Phase A (contract assumed faithful/approved) — full Phase-B implement against the existing contract.`)
     phase('Implement')
     await agent(
-      `${SK('implement')} Build ${MODEL} COMPLETELY from the existing (faithful, approved) contract — the full forward model + protocols + measurements for EVERY figure the contract defines, PLUS the renderer/views (so every figure renders to figure_outputs/). Iterate locally against the FULL test suite until green or genuinely stuck; render the figures. Do NOT re-author the contract — Phase A is done; if you hit a genuine contract-level gap, escalate via logs/spec_questions.md rather than papering it with an implementation-side knob.`,
+      `${SK('implement')} Build ${MODEL} COMPLETELY from the existing (faithful, approved) contract — the full forward model + protocols + measurements for every IN-SCOPE figure (see REPRODUCTION SCOPE below; absent a scope, every figure the contract defines), PLUS the renderer/views (so every in-scope figure renders to figure_outputs/). Iterate locally against the FULL test suite until green or genuinely stuck; render the figures. Do NOT re-author the contract — Phase A is done; if you hit a genuine contract-level gap, escalate via logs/spec_questions.md rather than papering it with an implementation-side knob.${SCOPE_BUILD}`,
       { label: 'implement (full Phase-B)', phase: 'Implement', model: IMPL })
   } else {
     log(`from='fix': skipping extract + digitization gate + initial implement — reusing the existing contract, binding references, and audit.`)
